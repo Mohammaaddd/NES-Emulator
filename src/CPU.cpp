@@ -378,6 +378,54 @@
             break;
         }
 
+        case 0x0A: //ASL accumulator
+        {
+            set_flag(Flag::Carry, (a & 0x80) != 0);
+
+            a = static_cast<std::uint8_t>(a << 1);
+
+            update_zero_and_negative_flags(a);
+
+            break;
+        }
+
+        case 0x4A: //LSR accumulator
+        {
+            set_flag(Flag::Carry, (a & 0x01) != 0);
+
+            a = static_cast<std::uint8_t>(a >> 1);
+
+            update_zero_and_negative_flags(a);
+
+            break;
+        }
+
+        case 0x2A: //ROL accumulator 
+        {
+            const bool old_carry = get_flag(Flag::Carry);
+
+            set_flag(Flag::Carry, (a & 0x80) != 0);
+
+            a = static_cast<std::uint8_t>((a << 1) | (old_carry ? 1 : 0));
+
+            break;
+        }
+
+        case 0x6A: //ROR accumulator
+        {
+            const bool old_carry = get_flag(Flag::Carry);
+
+            set_flag(Flag::Carry, (a & 0x01) != 0);
+
+            a = static_cast<std::uint8_t>(
+                (a >> 1) | (old_carry ? 0x80 : 0)
+                );
+
+            update_zero_and_negative_flags(a);
+
+            break;
+        }
+
         default:
         throw std::runtime_error("Unknown CPU opcode");
 
