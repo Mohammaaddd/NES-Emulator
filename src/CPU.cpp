@@ -417,11 +417,81 @@
 
             set_flag(Flag::Carry, (a & 0x01) != 0);
 
-            a = static_cast<std::uint8_t>(
-                (a >> 1) | (old_carry ? 0x80 : 0)
-                );
+            a = static_cast<std::uint8_t>((a >> 1) | (old_carry ? 0x80 : 0));
 
             update_zero_and_negative_flags(a);
+
+            break;
+        }
+
+        case 0x06: //ASL zero page
+        {
+            const std::uint8_t address = fetch_byte();
+
+            const std::uint8_t value = bus_.read(address);
+
+            set_flag(Flag::Carry, (value & 0x80) != 0);
+
+            const std::uint8_t result = static_cast<std::uint8_t>(value << 1);
+
+            bus_.write(address, result);
+
+            update_zero_and_negative_flags(result);
+
+            break;
+        }
+
+        case 0x46: //LSR zero page
+        {
+            const std::uint8_t address = fetch_byte();
+
+            const std::uint8_t value = bus_.read(address);
+
+            set_flag(Flag::Carry, (value & 0x01) != 0);
+
+            const std::uint8_t result = static_cast<std::uint8_t>(value >> 1);
+
+            bus_.write(address, result);
+
+            update_zero_and_negative_flags(result);
+
+            break;
+        }
+
+        case 0x26: //ROL zero page
+        {
+            const std::uint8_t address = fetch_byte();
+
+            const std::uint8_t value = bus_.read(address);
+
+            const bool old_carry = get_flag(Flag::Carry);
+
+            set_flag(Flag::Carry, (value & 0x80) != 0);
+
+            const std::uint8_t result = static_cast<std::uint8_t>((value << 1) | (old_carry ? 1 : 0));
+
+            bus_.write(address, result);
+
+            update_zero_and_negative_flags(result);
+
+            break;
+        }
+
+        case 0x66: // ROR zero page
+        {
+            const std::uint8_t address = fetch_byte();
+
+            const std::uint8_t value = bus_.read(address);
+
+            const bool old_carry = get_flag(Flag::Carry);
+
+            set_flag(Flag::Carry, (value & 0x01) != 0);
+
+            const std::uint8_t result = static_cast<std::uint8_t>((value >> 1) | (old_carry ? 0x80 : 0));
+
+            bus_.write(address, result);
+
+            update_zero_and_negative_flags(result);
 
             break;
         }
