@@ -10,17 +10,21 @@ int main()
     CPU cpu(bus);
 
 
-    // ASL $10
-    bus.write(0x0000, 0x06);
-    bus.write(0x0001, 0x10);
+    // LSR $0400
+    bus.write(0x0000, 0x4E);
+    bus.write(0x0001, 0x00);
+    bus.write(0x0002, 0x04);
 
     // Initial memory value
-    bus.write(0x0010, 0x81);
-    
+    bus.write(0x0400, 0x03);
+
+    cpu.pc = 0x0000;
+    cpu.set_flag(CPU::Flag::Carry, false);
+
     cpu.step();
 
-    assert(bus.read(0x0010) == 0x02);
+    assert(bus.read(0x0400) == 0x01);
     assert(cpu.get_flag(CPU::Flag::Carry));
     assert(!cpu.get_flag(CPU::Flag::Zero));
-    assert(!cpu.get_flag(CPU::Flag::Negative));;
+    assert(!cpu.get_flag(CPU::Flag::Negative));
 }

@@ -477,7 +477,7 @@
             break;
         }
 
-        case 0x66: // ROR zero page
+        case 0x66: //ROR zero page
         {
             const std::uint8_t address = fetch_byte();
 
@@ -488,6 +488,117 @@
             set_flag(Flag::Carry, (value & 0x01) != 0);
 
             const std::uint8_t result = static_cast<std::uint8_t>((value >> 1) | (old_carry ? 0x80 : 0));
+
+            bus_.write(address, result);
+
+            update_zero_and_negative_flags(result);
+
+            break;
+        }
+
+        case 0x0E: //ASL absolute
+        {
+            const std::uint16_t address = fetch_absolute_address();
+
+            const std::uint8_t value = bus_.read(address);
+
+            set_flag(Flag::Carry, (value & 0x80) != 0);
+
+            const std::uint8_t result = static_cast<std::uint8_t>(value << 1);
+
+            bus_.write(address, result);
+
+            update_zero_and_negative_flags(result);
+
+            break;
+        }
+
+        case 0x16: //ASL zero page, X
+        {
+            std::uint8_t base_address = fetch_zero_page_address();
+
+            const std::uint8_t address = static_cast<std::uint8_t>(base_address + x);
+
+            const std::uint8_t value = bus_.read(address);
+
+            set_flag(Flag::Carry, (value & 0x80) != 0);
+
+            const std::uint8_t result = static_cast<std::uint8_t>(value << 1);
+
+            bus_.write(address, result);
+
+            update_zero_and_negative_flags(result);
+
+            break;
+        }
+
+        case 0x1E: //ASL absolute, X
+        {
+            const std::uint16_t base_address = fetch_absolute_address();
+
+            const std::uint16_t address = base_address + x;
+
+            const std::uint8_t value = bus_.read(address);
+
+            set_flag(Flag::Carry, (value & 0x80) != 0);
+
+            const std::uint8_t result =
+                static_cast<std::uint8_t>(value << 1);
+
+            bus_.write(address, result);
+
+            update_zero_and_negative_flags(result);
+
+            break;
+        }
+
+        case 0x4E: //LSR absolute
+        {
+            const std::uint16_t address = fetch_absolute_address();
+
+            const std::uint8_t value = bus_.read(address);
+
+            set_flag(Flag::Carry, (value & 0x01) != 0);
+
+            const std::uint8_t result =static_cast<std::uint8_t>(value >> 1);
+
+            bus_.write(address, result);
+
+            update_zero_and_negative_flags(result);
+
+            break;
+        }
+
+        case 0x2E://ROL absolute
+        {
+            const std::uint16_t address = fetch_absolute_address();
+
+            const std::uint8_t value = bus_.read(address);
+
+            const bool old_carry = get_flag(Flag::Carry);
+
+            set_flag(Flag::Carry, (value & 0x80) != 0);
+
+            const std::uint8_t result = static_cast<std::uint8_t>((value << 1) | (old_carry ? 0x01 : 0x00));
+
+            bus_.write(address, result);
+
+            update_zero_and_negative_flags(result);
+
+            break;
+        }
+
+        case 0x6E: // ROR absolute
+        {
+            const std::uint16_t address = fetch_absolute_address();
+
+            const std::uint8_t value = bus_.read(address);
+
+            const bool old_carry = get_flag(Flag::Carry);
+
+            set_flag(Flag::Carry, (value & 0x01) != 0);
+
+            const std::uint8_t result = static_cast<std::uint8_t>((value >> 1) | (old_carry ? 0x80 : 0x00));
 
             bus_.write(address, result);
 
