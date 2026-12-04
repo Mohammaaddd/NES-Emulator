@@ -9,21 +9,27 @@ int main()
     Bus bus;
     CPU cpu(bus);
 
+    // LDX #$02
+    bus.write(0x0000, 0xA2);
+    bus.write(0x0001, 0x02);
 
-    // LSR $0400
-    bus.write(0x0000, 0x4E);
-    bus.write(0x0001, 0x00);
-    bus.write(0x0002, 0x04);
+    // LSR $10,X
+    bus.write(0x0002, 0x56);
+    bus.write(0x0003, 0x10);
 
-    // Initial memory value
-    bus.write(0x0400, 0x03);
+    // Initial value at effective address 0x12
+    bus.write(0x0012, 0x03);
 
     cpu.pc = 0x0000;
     cpu.set_flag(CPU::Flag::Carry, false);
 
+    // Execute LDX
     cpu.step();
 
-    assert(bus.read(0x0400) == 0x01);
+    // Execute LSR
+    cpu.step();
+
+    assert(bus.read(0x0012) == 0x01);
     assert(cpu.get_flag(CPU::Flag::Carry));
     assert(!cpu.get_flag(CPU::Flag::Zero));
     assert(!cpu.get_flag(CPU::Flag::Negative));
