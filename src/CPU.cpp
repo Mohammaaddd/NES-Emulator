@@ -646,7 +646,7 @@
 
         case 0x36: //ROL zero page, X
         {
-            const std::uint8_t base_address = fetch_byte();
+            const std::uint8_t base_address = fetch_zero_page_address();
 
             const std::uint8_t address = static_cast<std::uint8_t>(base_address + x);
 
@@ -667,7 +667,7 @@
 
         case 0x76: //ROR zero page, X
         {
-            const std::uint8_t base_address = fetch_byte();
+            const std::uint8_t base_address = fetch_zero_page_address();
 
             const std::uint8_t address = static_cast<std::uint8_t>(base_address + x);
 
@@ -678,6 +678,134 @@
             set_flag(Flag::Carry, (value & 0x01) != 0);
 
             const std::uint8_t result = static_cast<std::uint8_t>((value >> 1) | (old_carry ? 0x80 : 0x00));
+
+            bus_.write(address, result);
+
+            update_zero_and_negative_flags(result);
+
+            break;
+        }
+
+        case 0xE6: //INC zero page
+        {
+            const std::uint8_t address = fetch_zero_page_address();
+
+            const std::uint8_t value = bus_.read(address);
+
+            const std::uint8_t result = static_cast<std::uint8_t>(value + 1);
+
+            bus_.write(address, result);
+
+            update_zero_and_negative_flags(result);
+
+            break;
+        }
+
+        case 0xC6: //DEC zeero page
+        {
+            const std::uint8_t address = fetch_zero_page_address();
+
+            const std::uint8_t value = bus_.read(address);
+
+            const std::uint8_t result = static_cast<std::uint8_t>(value - 1);
+
+            bus_.write(address, result);
+
+            update_zero_and_negative_flags(result);
+
+            break;
+        }
+
+        case 0xF6: //INC zero page, X
+        {
+            const std::uint8_t base_address = fetch_zero_page_address();
+
+            const std::uint8_t address = static_cast<std::uint8_t>(base_address + x);
+
+            const std::uint8_t value = bus_.read(address);
+
+            const std::uint8_t result = static_cast<std::uint8_t>(value + 1);
+
+            bus_.write(address, result);
+
+            update_zero_and_negative_flags(result);
+
+            break;
+        }
+
+        case 0xD6: //DEC zero page, X
+        {
+            const std::uint8_t base_address = fetch_zero_page_address();
+
+            const std::uint8_t address = static_cast<std::uint8_t>(base_address + x);
+
+            const std::uint8_t value = bus_.read(address);
+
+            const std::uint8_t result = static_cast<std::uint8_t>(value - 1);
+
+            bus_.write(address, result);
+
+            update_zero_and_negative_flags(result);
+
+            break;
+        }
+
+        case 0xEE: //INC absolute
+        {
+            const std::uint16_t address = fetch_absolute_address();
+
+            const std::uint8_t value = bus_.read(address);
+
+            const std::uint8_t result = static_cast<std::uint8_t>(value + 1);
+
+            bus_.write(address, result);
+
+            update_zero_and_negative_flags(result);
+
+            break;
+        }
+
+        case 0xCE: //DEC absolute
+        {
+            const std::uint16_t address = fetch_absolute_address();
+
+            const std::uint8_t value = bus_.read(address);
+
+            const std::uint8_t result = static_cast<std::uint8_t>(value - 1);
+
+            bus_.write(address, result);
+
+            update_zero_and_negative_flags(result);
+
+            break;
+        }
+
+        case 0xFE: //INC absolute, X
+        {
+            const std::uint16_t base_address = fetch_absolute_address();
+
+            const std::uint16_t address = static_cast<std::uint16_t>(base_address + x);
+
+            const std::uint8_t value = bus_.read(address);
+
+            const std::uint8_t result = static_cast<std::uint8_t>(value + 1);
+
+            bus_.write(address, result);
+
+            update_zero_and_negative_flags(result);
+
+            break;
+        }
+
+        case 0xDE: //DEC absolute, X
+        {
+            const std::uint16_t base_address = fetch_absolute_address();
+
+            const std::uint16_t address = static_cast<std::uint16_t>(base_address + x);
+
+            const std::uint8_t value = bus_.read(address);
+
+            const std::uint8_t result = static_cast<std::uint8_t>(value - 1);
 
             bus_.write(address, result);
 
