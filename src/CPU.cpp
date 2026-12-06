@@ -832,21 +832,33 @@
             break;
         }
 
-        case 0xB0: //Branch if carry is set
+        case 0xB0: //BCS Branch if carry is set
         {
             branch_if(get_flag(Flag::Carry));
             break;
         }
 
-        case 0x30: //Branch if negative is set
+        case 0x30: //BMI Branch if negative is set
         {
             branch_if(get_flag(Flag::Negative));
             break;
         }
 
-        case 0x10: //Branch if negative is clear
+        case 0x10: //BPL Branch if negative is clear
         {
             branch_if(!get_flag(Flag::Negative));
+            break;
+        }
+
+        case 0x70: //BVS Branch if overflow is set
+        {
+            branch_if(get_flag(Flag::Overflow));
+            break;
+        }
+
+        case 0x50: //BVC Branch if overflow is clear
+        {
+            branch_if(!get_flag(Flag::Overflow));
             break;
         }
 
