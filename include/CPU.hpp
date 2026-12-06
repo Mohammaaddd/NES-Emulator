@@ -49,5 +49,6 @@ private:
     std::uint8_t fetch_zero_page_address();
     std::uint16_t fetch_absolute_address();
     void update_zero_and_negative_flags(std::uint8_t value);
+    void branch_if(bool condition);
 };
 

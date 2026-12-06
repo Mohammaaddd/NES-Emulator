@@ -814,6 +814,42 @@
             break;
         }
 
+        case 0xF0: //BEQ Branch if equal
+        {
+            branch_if(get_flag(Flag::Zero));
+            break;
+        }
+
+        case 0xD0: //BNE Branch if not equal
+        {
+            branch_if(!get_flag(Flag::Zero));
+            break;
+        }
+
+        case 0x90: //BCC Branch if carry is clear
+        {
+            branch_if(!get_flag(Flag::Carry));
+            break;
+        }
+
+        case 0xB0: //Branch if carry is set
+        {
+            branch_if(get_flag(Flag::Carry));
+            break;
+        }
+
+        case 0x30: //Branch if negative is set
+        {
+            branch_if(get_flag(Flag::Negative));
+            break;
+        }
+
+        case 0x10: //Branch if negative is clear
+        {
+            branch_if(!get_flag(Flag::Negative));
+            break;
+        }
+
         default:
         throw std::runtime_error("Unknown CPU opcode");
 
@@ -874,4 +910,14 @@
  {
     set_flag(Flag::Zero, value == 0);
     set_flag(Flag::Negative, (value & 0x80) != 0);
+ }
+
+ void CPU::branch_if(bool condition)
+ {
+     const std::uint8_t offset = static_cast<std::int8_t>(fetch_byte());
+
+     if (condition)
+     {
+         pc = static_cast<std::uint16_t>(pc + offset);
+     }
  }

@@ -9,27 +9,19 @@ int main()
     Bus bus;
     CPU cpu(bus);
 
-//    // INC $40
-//    bus.write(0x0000, 0xE6);
-//    bus.write(0x0001, 0x40);
-//
-//    // Initial value
-//    bus.write(0x0040, 0x05);
-//
-//    cpu.pc = 0x0000;
-//    cpu.step();
-//
-//    assert(bus.read(0x0040) == 0x06);
-// 
-//     // DEC $40
-    bus.write(0x0000, 0xC6);
-    bus.write(0x0001, 0x40);
+    // LDA #$05
+    bus.write(0x0000, 0xA9);
+    bus.write(0x0001, 0x05);
 
-    // Initial value
-    bus.write(0x0040, 0x05);
+    // BEQ +2
+    bus.write(0x0002, 0xF0);
+    bus.write(0x0003, 0x02);
 
     cpu.pc = 0x0000;
-    cpu.step();
 
-    assert(bus.read(0x0040) == 0x04);
+    cpu.step(); // LDA
+    cpu.step(); // BEQ
+
+    assert(!cpu.get_flag(CPU::Flag::Zero));
+    assert(cpu.pc == 0x0004);
 }
