@@ -862,6 +862,36 @@
             break;
         }
 
+        case 0x4C: //JMP absolute
+        {
+            const std::uint16_t address = fetch_absolute_address();
+            pc = address;
+            break;
+        }
+
+        case 0x6C: //JMP indirect
+        {
+            // Fetch the pointer address from the instruction
+            const std::uint16_t pointer = fetch_absolute_address();
+
+            // Read the low byte of the destination address
+            const std::uint8_t low_byte = bus_.read(pointer);
+
+            // Calculate where to read the high byte This reproduces the original 6502 page-boundary bug
+            const std::uint16_t high_address = (pointer & 0xFF00) | ((pointer + 1) & 0x00FF);
+
+            // Read the high byte of the destination address.
+            const std::uint8_t high_byte = bus_.read(high_address);
+
+            // Combine both bytes into a 16-bit destination address.
+            const std::uint16_t destination = (static_cast<std::uint16_t>(high_byte) << 8) | low_byte;
+
+            //jump to the destination
+            pc = destination;
+
+            break;
+        }
+
         default:
         throw std::runtime_error("Unknown CPU opcode");
 

@@ -9,19 +9,41 @@ int main()
     Bus bus;
     CPU cpu(bus);
 
-    // LDA #$05
-    bus.write(0x0000, 0xA9);
-    bus.write(0x0001, 0x05);
+    // JMP $0010
+    //bus.write(0x0000, 0x4C);
+    //bus.write(0x0001, 0x10);
+    //bus.write(0x0002, 0x00);
 
-    // BEQ +2
-    bus.write(0x0002, 0xF0);
-    bus.write(0x0003, 0x02);
+    //cpu.step();
 
-    cpu.pc = 0x0000;
+    //assert(cpu.pc == 0x0010);
 
-    cpu.step(); // LDA
-    cpu.step(); // BEQ
+    //// JMP ($0020)
+    //bus.write(0x0000, 0x6C);
+    //bus.write(0x0001, 0x20);
+    //bus.write(0x0002, 0x00);
 
-    assert(!cpu.get_flag(CPU::Flag::Zero));
-    assert(cpu.pc == 0x0004);
+    //// Destination stored at $0020 and $0021
+    //bus.write(0x0020, 0x34);
+    //bus.write(0x0021, 0x12);
+
+    //cpu.step();
+
+    //assert(cpu.pc == 0x1234);
+
+    // JMP ($02FF)
+    bus.write(0x0000, 0x6C);
+    bus.write(0x0001, 0xFF);
+    bus.write(0x0002, 0x02);
+
+    // Low byte comes from $02FF
+    bus.write(0x02FF, 0x34);
+
+    // High byte must come from $0200, not $0300
+    bus.write(0x0200, 0x12);
+    bus.write(0x0300, 0x56);
+
+    cpu.step();
+
+    assert(cpu.pc == 0x1234);
 }
