@@ -50,5 +50,7 @@ private:
     std::uint16_t fetch_absolute_address();
     void update_zero_and_negative_flags(std::uint8_t value);
     void branch_if(bool condition);
+    void push(std::uint8_t value);
+    std::uint8_t pop();
 };
 

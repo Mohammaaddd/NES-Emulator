@@ -892,6 +892,32 @@
             break;
         }
 
+        case 0x20: //JSR absolute
+        {
+            const std::uint8_t target_address = fetch_absolute_address();
+
+            const std::uint16_t return_address = static_cast<std::uint16_t>(pc - 1);
+
+            push(static_cast<std::uint8_t>(return_address >> 8));
+            push(static_cast<std::uint8_t>(return_address & 0x00FF));
+
+            pc = target_address;
+
+            break;
+        }
+
+        case 0x60: //RTS
+        {
+            const std::uint8_t low_byte = pop();
+            const std::uint8_t high_byte = pop();
+
+            pc = static_cast<std::uint16_t>((static_cast<std::uint16_t>(high_byte) << 8) | low_byte);
+
+            ++pc;
+
+            break;
+        }
+
         default:
         throw std::runtime_error("Unknown CPU opcode");
 
@@ -962,4 +988,14 @@
      {
          pc = static_cast<std::uint16_t>(pc + offset);
      }
+ }
+
+ void CPU::push(std::uint8_t value) {
+     bus_.write(0x0100 + sp, value);
+     --sp;
+ }
+
+ std::uint8_t CPU::pop() {
+     ++sp;
+     return bus_.read(0x0100 + sp);
  }
