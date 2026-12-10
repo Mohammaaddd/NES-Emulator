@@ -9,30 +9,67 @@ int main()
     Bus bus;
     CPU cpu(bus);
 
-    // Set a known initial stack pointer.
+    //cpu.sp = 0xFD;
+    //cpu.pc = 0x0000;
+
+    //// PHA
+    //bus.write(0x0000, 0x48);
+
+    //// PLA
+    //bus.write(0x0001, 0x68);
+
+    //// Set accumulator
+    //cpu.a = 0x42;
+
+    //// Execute PHA
+    //cpu.step();
+
+    //assert(cpu.sp == 0xFC);
+    //assert(bus.read(0x01FD) == 0x42);
+
+    //// Change accumulator
+    //cpu.a = 0x00;
+
+    //// Execute PLA
+    //cpu.step();
+
+    //assert(cpu.a == 0x42);
+    //assert(cpu.sp == 0xFD);
+
     cpu.sp = 0xFD;
+    cpu.pc = 0x0000;
 
-    // JSR $0010
-    bus.write(0x0000, 0x20);
-    bus.write(0x0001, 0x10);
-    bus.write(0x0002, 0x00);
+    // PHP
+    bus.write(0x0000, 0x08);
 
-    // Subroutine: RTS
-    bus.write(0x0010, 0x60);
+    // PLP
+    bus.write(0x0001, 0x28);
 
-    // Execute JSR
+    // Set original flags
+    cpu.set_flag(CPU::Flag::Carry, true);
+    cpu.set_flag(CPU::Flag::Zero, false);
+    cpu.set_flag(CPU::Flag::Negative, true);
+    cpu.set_flag(CPU::Flag::Overflow, true);
+
+    // Execute PHP
     cpu.step();
 
-    assert(cpu.pc == 0x0010);
-    assert(cpu.sp == 0xFB);
+    assert(cpu.sp == 0xFC);
 
-    // Check the return address stored on the stack.
-    assert(bus.read(0x01FD) == 0x00); // High byte
-    assert(bus.read(0x01FC) == 0x02); // Low byte
+    // Change flags
+    cpu.set_flag(CPU::Flag::Carry, false);
+    cpu.set_flag(CPU::Flag::Zero, true);
+    cpu.set_flag(CPU::Flag::Negative, false);
+    cpu.set_flag(CPU::Flag::Overflow, false);
 
-    // Execute RTS
+    // Execute PLP
     cpu.step();
 
-    assert(cpu.pc == 0x0003);
+    // Verify restoration
+    assert(cpu.get_flag(CPU::Flag::Carry) == true);
+    assert(cpu.get_flag(CPU::Flag::Zero) == false);
+    assert(cpu.get_flag(CPU::Flag::Negative) == true);
+    assert(cpu.get_flag(CPU::Flag::Overflow) == true);
+
     assert(cpu.sp == 0xFD);
 }

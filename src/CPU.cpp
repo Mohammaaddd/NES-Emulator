@@ -918,6 +918,33 @@
             break;
         }
 
+        case 0x48: //PHA 
+        {
+            push(a);
+            break;
+        }
+
+        case 0x68: //PLA
+        {
+            a = pop();
+            update_zero_and_negative_flags(a);
+            break;
+        }
+
+        case 0x08: //PHP
+        {
+            push(static_cast<std::uint8_t>(status_ | 0x30));
+            break;
+        }
+
+        case 0x28: //PLP
+        {
+            status_ = static_cast<std::uint8_t>(pop() & 0xCF | 0x20);
+            break;
+        }
+
+
+
         default:
         throw std::runtime_error("Unknown CPU opcode");
 
