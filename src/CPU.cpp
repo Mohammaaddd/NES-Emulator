@@ -943,6 +943,46 @@
             break;
         }
 
+        case 0xAA: //TAX transfer A to X
+        {
+            x = a;
+            update_zero_and_negative_flags(x);
+            break;
+        }
+
+        case 0xA8: //TAY transfer A to Y
+        {
+            y = a;
+            update_zero_and_negative_flags(y);
+            break;
+        }
+
+        case 0x8A: //TXA transfer X to A
+        {
+            a = x;
+            update_zero_and_negative_flags(a);
+            break;
+        }
+
+        case 0x98: //TYA transfer Y to A
+        {
+            a = y;
+            update_zero_and_negative_flags(a);
+            break;
+        }
+        
+        case 0xBA: //TSX transfer stack pointer to X
+        {
+            x = sp;
+            update_zero_and_negative_flags(x);
+            break;
+        }
+
+        case 0x9A: //TXS transfer X to stack pointer
+        {
+            sp = x;
+            break;
+        }
 
 
         default:

@@ -9,67 +9,68 @@ int main()
     Bus bus;
     CPU cpu(bus);
 
-    //cpu.sp = 0xFD;
-    //cpu.pc = 0x0000;
+    // TAX
+    cpu.a = 0x42;
+    cpu.x = 0x10;
 
-    //// PHA
-    //bus.write(0x0000, 0x48);
+    bus.write(0x0000, 0xAA);
 
-    //// PLA
-    //bus.write(0x0001, 0x68);
-
-    //// Set accumulator
-    //cpu.a = 0x42;
-
-    //// Execute PHA
-    //cpu.step();
-
-    //assert(cpu.sp == 0xFC);
-    //assert(bus.read(0x01FD) == 0x42);
-
-    //// Change accumulator
-    //cpu.a = 0x00;
-
-    //// Execute PLA
-    //cpu.step();
-
-    //assert(cpu.a == 0x42);
-    //assert(cpu.sp == 0xFD);
-
-    cpu.sp = 0xFD;
     cpu.pc = 0x0000;
-
-    // PHP
-    bus.write(0x0000, 0x08);
-
-    // PLP
-    bus.write(0x0001, 0x28);
-
-    // Set original flags
-    cpu.set_flag(CPU::Flag::Carry, true);
-    cpu.set_flag(CPU::Flag::Zero, false);
-    cpu.set_flag(CPU::Flag::Negative, true);
-    cpu.set_flag(CPU::Flag::Overflow, true);
-
-    // Execute PHP
     cpu.step();
 
-    assert(cpu.sp == 0xFC);
+    assert(cpu.x == 0x42);
+    assert(cpu.a == 0x42);
 
-    // Change flags
-    cpu.set_flag(CPU::Flag::Carry, false);
-    cpu.set_flag(CPU::Flag::Zero, true);
-    cpu.set_flag(CPU::Flag::Negative, false);
-    cpu.set_flag(CPU::Flag::Overflow, false);
+    // TAY
+    cpu.a = 0x80;
+    cpu.y = 0x00;
 
-    // Execute PLP
+    bus.write(0x0001, 0xA8);
+
+    cpu.pc = 0x0001;
     cpu.step();
 
-    // Verify restoration
-    assert(cpu.get_flag(CPU::Flag::Carry) == true);
-    assert(cpu.get_flag(CPU::Flag::Zero) == false);
-    assert(cpu.get_flag(CPU::Flag::Negative) == true);
-    assert(cpu.get_flag(CPU::Flag::Overflow) == true);
+    assert(cpu.y == 0x80);
+    assert(cpu.get_flag(CPU::Flag::Negative));
 
-    assert(cpu.sp == 0xFD);
+    // TXA
+    cpu.x = 0x25;
+
+    bus.write(0x0002, 0x8A);
+
+    cpu.pc = 0x0002;
+    cpu.step();
+
+    assert(cpu.a == 0x25);
+
+    // TYA
+    cpu.y = 0x00;
+
+    bus.write(0x0003, 0x98);
+
+    cpu.pc = 0x0003;
+    cpu.step();
+
+    assert(cpu.a == 0x00);
+    assert(cpu.get_flag(CPU::Flag::Zero));
+
+    // TSX
+    cpu.sp = 0xFD;
+
+    bus.write(0x0004, 0xBA);
+
+    cpu.pc = 0x0004;
+    cpu.step();
+
+    assert(cpu.x == 0xFD);
+
+    // TXS
+    cpu.x = 0xFA;
+
+    bus.write(0x0005, 0x9A);
+
+    cpu.pc = 0x0005;
+    cpu.step();
+
+    assert(cpu.sp == 0xFA);
 }
