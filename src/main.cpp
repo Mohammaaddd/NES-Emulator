@@ -9,68 +9,42 @@ int main()
     Bus bus;
     CPU cpu(bus);
 
-    // TAX
-    cpu.a = 0x42;
-    cpu.x = 0x10;
-
-    bus.write(0x0000, 0xAA);
-
+    // INX
+    cpu.x = 0x05;
     cpu.pc = 0x0000;
+    bus.write(0x0000, 0xE8);
+
     cpu.step();
 
-    assert(cpu.x == 0x42);
-    assert(cpu.a == 0x42);
+    assert(cpu.x == 0x06);
 
-    // TAY
-    cpu.a = 0x80;
-    cpu.y = 0x00;
-
-    bus.write(0x0001, 0xA8);
-
+    // DEX
+    cpu.x = 0x00;
     cpu.pc = 0x0001;
+    bus.write(0x0001, 0xCA);
+
     cpu.step();
 
-    assert(cpu.y == 0x80);
+    assert(cpu.x == 0xFF);
     assert(cpu.get_flag(CPU::Flag::Negative));
 
-    // TXA
-    cpu.x = 0x25;
-
-    bus.write(0x0002, 0x8A);
-
+    // INY
+    cpu.y = 0xFF;
     cpu.pc = 0x0002;
+    bus.write(0x0002, 0xC8);
+
     cpu.step();
 
-    assert(cpu.a == 0x25);
-
-    // TYA
-    cpu.y = 0x00;
-
-    bus.write(0x0003, 0x98);
-
-    cpu.pc = 0x0003;
-    cpu.step();
-
-    assert(cpu.a == 0x00);
+    assert(cpu.y == 0x00);
     assert(cpu.get_flag(CPU::Flag::Zero));
 
-    // TSX
-    cpu.sp = 0xFD;
+    // DEY
+    cpu.y = 0x01;
+    cpu.pc = 0x0003;
+    bus.write(0x0003, 0x88);
 
-    bus.write(0x0004, 0xBA);
-
-    cpu.pc = 0x0004;
     cpu.step();
 
-    assert(cpu.x == 0xFD);
-
-    // TXS
-    cpu.x = 0xFA;
-
-    bus.write(0x0005, 0x9A);
-
-    cpu.pc = 0x0005;
-    cpu.step();
-
-    assert(cpu.sp == 0xFA);
+    assert(cpu.y == 0x00);
+    assert(cpu.get_flag(CPU::Flag::Zero));
 }

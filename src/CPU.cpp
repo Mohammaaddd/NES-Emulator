@@ -984,6 +984,34 @@
             break;
         }
 
+        case 0xE8: //INX increment X
+        {
+            ++x;
+            update_zero_and_negative_flags(x);
+            break;
+        }
+
+        case 0xCA: //DEX decrement x
+        {
+            --x;
+            update_zero_and_negative_flags(x);
+            break;
+        }
+
+        case 0xC8: //INY increment y
+        {
+            ++y;
+            update_zero_and_negative_flags(y);
+            break;
+        }
+
+        case 0x88: //DEY decrement y
+        {
+            --y;
+            update_zero_and_negative_flags(y);
+            break;
+        }
+
 
         default:
         throw std::runtime_error("Unknown CPU opcode");
