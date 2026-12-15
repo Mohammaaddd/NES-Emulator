@@ -1012,6 +1012,33 @@
             break;
         }
 
+        case 0x24: //BIT zero page
+        {
+            const std::uint8_t address = fetch_zero_page_address();
+            const std::uint8_t value = bus_.read(address);
+
+            const std::uint8_t result = a & value;
+
+            set_flag(Flag::Zero, result == 0);
+            set_flag(Flag::Negative, (value & 0x80) != 0);
+            set_flag(Flag::Overflow, (value & 0x40) != 0);
+
+            break;
+        }
+
+        case 0x2C: //BIT absolute
+        {
+            const std::uint16_t address = fetch_absolute_address();
+            const std::uint8_t value = bus_.read(address);
+
+            const std::uint8_t result = value & a;
+
+            set_flag(Flag::Zero, result == 0);
+            set_flag(Flag::Negative, (value & 0x80) != 0);
+            set_flag(Flag::Overflow, (value & 0x40) != 0);
+
+            break;
+        }
 
         default:
         throw std::runtime_error("Unknown CPU opcode");
