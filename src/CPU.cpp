@@ -1040,6 +1040,48 @@
             break;
         }
 
+        case 0x18: //CLC clear carry
+        {
+            set_flag(Flag::Carry, false);
+            break;
+        }
+
+        case 0x38: //SEC set carry
+        {
+            set_flag(Flag::Carry, true);
+            break;
+        }
+
+        case 0x58: //CLI clear interrupt disabled
+        {
+            set_flag(Flag::InterruptDisable, false);
+            break;
+        }
+
+        case 0x78: //SEI set interrupt disabled
+        {
+            set_flag(Flag::InterruptDisable, true);
+            break;
+        }
+
+        case 0xB8: //CLV clear overflow
+        {
+            set_flag(Flag::Overflow, false);
+            break;
+        }
+
+        case 0xD8: //CLD clear decimal
+        {
+            set_flag(Flag::Decimal, false);
+            break;
+        }
+
+        case 0xF8: //SED set decimal
+        {
+            set_flag(Flag::Decimal, true);
+            break;
+        }
+
         default:
         throw std::runtime_error("Unknown CPU opcode");
 

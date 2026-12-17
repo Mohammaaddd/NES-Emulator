@@ -9,20 +9,25 @@ int main()
     Bus bus;
     CPU cpu(bus);
 
-    cpu.a = 0x0F;
     cpu.pc = 0x0000;
 
-    // BIT $20
-    bus.write(0x0000, 0x24);
-    bus.write(0x0001, 0x20);
-
-    // Memory value
-    bus.write(0x0020, 0xC0);
-
+    // SEC
+    bus.write(0x0000, 0x38);
     cpu.step();
 
-    assert(cpu.a == 0x0F);
-    assert(cpu.get_flag(CPU::Flag::Zero) == true);
-    assert(cpu.get_flag(CPU::Flag::Negative) == true);
-    assert(cpu.get_flag(CPU::Flag::Overflow) == true);
+    assert(cpu.get_flag(CPU::Flag::Carry) == true);
+
+    // CLC
+    bus.write(0x0001, 0x18);
+    cpu.pc = 0x0001;
+    cpu.step();
+
+    assert(cpu.get_flag(CPU::Flag::Carry) == false);
+
+    // SEI
+    bus.write(0x0002, 0x78);
+    cpu.pc = 0x0002;
+    cpu.step();
+
+    assert(cpu.get_flag(CPU::Flag::InterruptDisable) == true);
 }
