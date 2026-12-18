@@ -42,6 +42,7 @@ public:
     
 private:
     std::uint8_t status_{0};
+    std::uint64_t cycles{0};
     Bus& bus_;
 
 

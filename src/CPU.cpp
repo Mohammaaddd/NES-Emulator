@@ -21,6 +21,8 @@
     
             set_flag(Flag::Zero, a == 0);
             set_flag(Flag::Negative, (a & 0x80) != 0);
+
+            cycles += 2;
     
             break;
     
@@ -1079,6 +1081,12 @@
         case 0xF8: //SED set decimal
         {
             set_flag(Flag::Decimal, true);
+            break;
+        }
+
+        case 0xEA: //NOP
+        {
+            cycles += 2;
             break;
         }
 
