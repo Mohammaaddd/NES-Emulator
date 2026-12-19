@@ -1090,6 +1090,24 @@
             break;
         }
 
+        case 0x00: //BRK
+        {
+            ++pc;
+
+            push(static_cast<std::uint8_t>((pc >> 8) & 0xFF));
+            push(static_cast<std::uint8_t>(pc & 0xFF));
+
+            push(static_cast<std::uint8_t>(status_ | 0x30));
+
+            const std::uint8_t low = bus_.read(0xFFFE);
+            const std::uint8_t high = bus_.read(0xFFFF);
+
+            pc = static_cast<std::uint16_t>((static_cast<std::uint16_t>(high) << 8) | low);
+
+            cycles += 7;
+            break;
+        }
+
         default:
         throw std::runtime_error("Unknown CPU opcode");
 
