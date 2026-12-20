@@ -1108,6 +1108,20 @@
             break;
         }
 
+        case 0x40: //RTI
+        {
+            status_ = static_cast<std::uint8_t>((pop() & 0xCF) | 0x20);
+
+            const std::uint8_t low = pop();
+            const std::uint8_t high = pop();
+
+            pc = static_cast<std::uint16_t>(static_cast<std::uint16_t>(high << 8) | low);
+
+            cycles += 6;
+
+            break;
+        }
+
         default:
         throw std::runtime_error("Unknown CPU opcode");
 
