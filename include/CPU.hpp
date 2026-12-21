@@ -43,15 +43,19 @@ public:
 private:
     std::uint8_t status_{0};
     std::uint64_t cycles{0};
+    bool irq_requested{ false };
+    bool nmi_requested{ false };
     Bus& bus_;
 
 
     std::uint8_t fetch_byte();
     std::uint8_t fetch_zero_page_address();
     std::uint16_t fetch_absolute_address();
+    std::uint8_t pop();
     void update_zero_and_negative_flags(std::uint8_t value);
     void branch_if(bool condition);
     void push(std::uint8_t value);
-    std::uint8_t pop();
+    void service_interrupt(std::uint16_t vector);
+    void reset();
 };
 

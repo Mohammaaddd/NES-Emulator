@@ -9,6 +9,21 @@
 
  void CPU::step()
  {
+
+     if (nmi_requested)
+     {
+         nmi_requested = false;
+         service_interrupt(0xFFFA);
+         return;
+     }
+     
+     if (irq_requested && !get_flag(Flag::InterruptDisable))
+     {
+         irq_requested = false;
+         service_interrupt(0xFFFE);
+         return;
+     }
+
     std::uint8_t opcode = fetch_byte();
 
     switch(opcode)
@@ -1178,6 +1193,11 @@
     return static_cast<std::uint16_t>(low) | (static_cast<std::uint16_t>(high) << 8);
  }
 
+ std::uint8_t CPU::pop() {
+     ++sp;
+     return bus_.read(0x0100 + sp);
+ }
+
  void CPU::update_zero_and_negative_flags(std::uint8_t value)
  {
     set_flag(Flag::Zero, value == 0);
@@ -1199,7 +1219,40 @@
      --sp;
  }
 
- std::uint8_t CPU::pop() {
-     ++sp;
-     return bus_.read(0x0100 + sp);
+ void CPU::service_interrupt(std::uint16_t vector) {
+     push(static_cast<std::uint8_t>((pc >> 8) & 0xFF));
+     push(static_cast<std::uint8_t>(pc & 0xFF));
+
+     push(static_cast<std::uint8_t>((status_ & ~0x10) | 0x20));
+
+     set_flag(Flag::InterruptDisable, true);
+
+     const std::uint8_t low = bus_.read(vector);
+     const std::uint8_t high = bus_.read(vector + 1);
+
+     pc = static_cast<std::uint16_t>((static_cast<std::uint16_t>(high) << 8) | low);
+
+     cycles += 7;
+ }
+
+ void CPU::reset() {
+     //disable IRQ interrupts
+     set_flag(Flag::InterruptDisable, true);
+
+     //simulate the flag pointer adjustment during reset
+     sp = static_cast<std::uint8_t>(sp - 3);
+
+     //read the reset vector
+     const std::uint8_t low = bus_.read(0xFFFC);
+     const std::uint8_t high = bus_.read(0xFFFD);
+
+     //combine the bytes to obtain the starting address
+     pc = static_cast<std::uint16_t>((static_cast<std::uint16_t>(high) << 8) | low);
+
+     //reset pending interrupt requests
+     irq_requested = false;
+     nmi_requested = false;
+
+     //the reset consumes 7 cpu cycles
+     cycles += 7;
  }
