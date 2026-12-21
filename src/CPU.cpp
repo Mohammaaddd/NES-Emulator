@@ -1137,6 +1137,53 @@
             break;
         }
 
+        case 0x1A: //LDA (Indirect,X)
+        {
+            const std::uint8_t zero_page_addess = static_cast<std::uint8_t>(fetch_zero_page_address() + x);
+
+            const std::uint8_t low = bus_.read(zero_page_addess);
+
+            const std::uint8_t high = bus_.read(zero_page_addess + 1);
+
+            const std::uint16_t address = (static_cast<std::uint16_t>(high) << 8) | low;
+
+            a = bus_.read(address);
+
+            update_zero_and_negative_flags(a);
+
+            cycles += 6;
+
+            break;
+        }
+
+        case 0xB1: //LDA (Indirect),Y
+        {
+            const std::uint8_t zero_page_address = fetch_byte();
+
+            const std::uint8_t low = bus_.read(zero_page_address);
+
+            const std::uint8_t high = bus_.read(static_cast<std::uint8_t>(zero_page_address + 1));
+
+            const std::uint16_t base_address = (static_cast<std::uint16_t>(high) << 8) | low;
+
+            const std::uint16_t address = static_cast<std::uint16_t>(base_address + y);
+
+            a = bus_.read(address);
+
+            update_zero_and_negative_flags(a);
+
+            cycles += 5;
+
+            //if adding Y crosses a page boundary then 1 more cycle
+            if ((base_address & 0xFF00) != (address & 0xFF00))
+            {
+                cycles += 1;
+            }
+
+            break;
+        }
+
+
         default:
         throw std::runtime_error("Unknown CPU opcode");
 
@@ -1256,3 +1303,7 @@
      //the reset consumes 7 cpu cycles
      cycles += 7;
  }
+
+
+ //- (Indirect, X) is useful when X selects an entry in a table of pointers.
+//- (Indirect), Y is useful when a pointer identifies the beginning of a data structure or array, and Y selects an element within it.
