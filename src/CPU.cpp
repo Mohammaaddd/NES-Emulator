@@ -1183,6 +1183,49 @@
             break;
         }
 
+        case 0x01: //ORA (indirect, X)
+        {
+            const std::uint8_t zero_page_address = static_cast<std::uint8_t>(fetch_zero_page_address() + x);
+
+            const std::uint8_t low = bus_.read(zero_page_address);
+
+            const std::uint8_t high = bus_.read(static_cast<std::uint8_t>(zero_page_address + 1));
+
+            const std::uint16_t address = (static_cast<std::uint16_t>(high) << 8) | low;
+
+            a |= bus_.read(address);
+
+            update_zero_and_negative_flags(a);
+
+            cycles += 6;
+            break;
+        }
+
+        case 0x11: //ORA (indirect), Y
+        {
+            const std::uint8_t zero_page_address = fetch_zero_page_address();
+
+            const std::uint8_t low = bus_.read(zero_page_address);
+
+            const std::uint8_t high = bus_.read(static_cast<std::uint8_t>(zero_page_address + 1));
+
+            const std::uint16_t base_address = (static_cast<std::uint16_t>(high) << 8) | low;
+
+            const std::uint16_t address = static_cast<std::uint16_t>(base_address + y);
+
+            a |= bus_.read(address);
+
+            update_zero_and_negative_flags(a);
+
+            cycles += 5;
+
+            if ((base_address & 0xFF00) != (address & 0xFF00))
+            {
+                cycles += 1;
+            }
+
+            break;
+        }
 
         default:
         throw std::runtime_error("Unknown CPU opcode");
